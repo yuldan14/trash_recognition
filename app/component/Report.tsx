@@ -8,6 +8,7 @@ const Report = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDevice, setSelectedDevice] = useState<string>("");
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
   // Ambil daftar perangkat kamera
   useEffect(() => {
@@ -42,7 +43,7 @@ const Report = () => {
     }
   };
 
-  // Ambil foto
+  // Ambil foto + lokasi
   const takePhoto = () => {
     if (videoRef.current && canvasRef.current) {
       const ctx = canvasRef.current.getContext("2d");
@@ -52,6 +53,23 @@ const Report = () => {
         ctx.drawImage(videoRef.current, 0, 0);
         setPreview(canvasRef.current.toDataURL("image/png"));
       }
+    }
+
+    // Ambil lokasi GPS
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setLocation({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          });
+        },
+        (err) => {
+          console.error("Gagal mengambil lokasi:", err);
+        }
+      );
+    } else {
+      console.error("Geolocation tidak didukung browser ini.");
     }
   };
 
@@ -116,6 +134,13 @@ const Report = () => {
               alt="Preview"
               className="mt-4 rounded-md border"
             />
+          )}
+
+          {/* Koordinat GPS */}
+          {location && (
+            <p className="text-sm text-gray-700">
+              Lokasi: {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
+            </p>
           )}
 
           <input
